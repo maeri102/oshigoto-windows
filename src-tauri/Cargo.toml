@@ -1,0 +1,16 @@
+[package]
+name = "oshigoto"
+version = "1.0.0"
+description = "오시고토 Windows 앱"
+authors = ["maeri102"]
+edition = "2021"
+
+[lib]
+name = "oshigoto_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
