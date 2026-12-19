@@ -36,8 +36,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: v1.0.0
-          releaseName: 'Oshigoto Windows v1.0.0'
+          tagName: v1.0.1
+          releaseName: 'Oshigoto Windows v1.0.1'
           releaseBody: '오시고토 Windows 설치 파일(.exe)입니다. 실행하면 https://oshigoto.p-e.kr 로 연결됩니다. SmartScreen 경고가 뜨면 [추가 정보] -> [실행]을 눌러 설치해 주세요.'
           releaseDraft: false
           prerelease: false
