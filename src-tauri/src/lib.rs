@@ -2,5 +2,5 @@
 pub fn run() {
     tauri::Builder::default()
         .run(tauri::generate_context!())
-        .expect("오시고토 실행 중 오류가 발생했어요.");
+        .expect("Failed to launch Oshigoto");
 }

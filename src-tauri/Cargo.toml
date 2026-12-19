@@ -1,7 +1,7 @@
 [package]
 name = "oshigoto"
-version = "1.0.0"
-description = "오시고토 Windows 앱"
+version = "1.0.1"
+description = "Oshigoto Windows App"
 authors = ["maeri102"]
 edition = "2021"
 
