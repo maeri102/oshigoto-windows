@@ -1,19 +1,202 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>오시고토</title>
   <style>
-    :root { color-scheme: light dark; }
-    body { margin: 0; height: 100vh; display: grid; place-items: center; font-family: system-ui, -apple-system, sans-serif; background: #fafafa; color: #18181b; }
-    @media (prefers-color-scheme: dark) {
-      body { background: #09090b; color: #f4f4f5; }
+    :root {
+      --bg: #F4F0E8;
+      --surface: #FDFCF9;
+      --ink: #1F1C18;
+      --muted: #6B6359;
+      --border: #E2DBD0;
+      --accent: #BC4431;
+      --accent-hover: #A33726;
+      --accent-ink: #FDFCF9;
+      --shadow: 0 12px 32px rgba(31, 28, 24, 0.08);
     }
-    p { font-size: 0.95rem; opacity: 0.78; margin: 0; }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141210;
+        --surface: #1C1A17;
+        --ink: #F2EDE4;
+        --muted: #ABA295;
+        --border: #2E2A25;
+        --accent: #E8745E;
+        --accent-hover: #F08A76;
+        --accent-ink: #141210;
+        --shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; }
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .card {
+      width: 100%;
+      max-width: 380px;
+      padding: 32px 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .mark {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 18px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    h1 { margin: 0 0 8px; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+    .desc { margin: 0 0 20px; font-size: 14px; line-height: 1.55; color: var(--muted); }
+    .status { min-height: 20px; margin: 0 0 20px; font-size: 12px; color: var(--muted); }
+    .status.is-error { color: var(--accent); }
+    .actions { display: flex; flex-direction: column; gap: 10px; }
+    .btn {
+      width: 100%;
+      height: 42px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); border: 1px solid var(--accent); }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.65; cursor: wait; }
+    .btn-secondary { background: transparent; color: var(--ink); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--muted); }
+    .hint { margin: 16px 0 0; font-size: 11px; color: var(--muted); }
   </style>
 </head>
 <body>
-  <p>오시고토를 불러오는 중…</p>
+  <main class="card" role="status" aria-live="polite">
+    <div class="mark" aria-hidden="true">오</div>
+    <h1>오시고토를 불러오는 중이에요</h1>
+    <p class="desc">네트워크 연결을 확인한 뒤 자동으로 다시 접속할게요.</p>
+    <p class="status" id="statusText">연결 상태를 확인하고 있어요…</p>
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="retryBtn">다시 시도</button>
+      <a class="btn btn-secondary" id="fallbackLink" href="https://oshigoto.p-e.kr">웹에서 직접 열기</a>
+    </div>
+    <p class="hint">oshigoto.p-e.kr</p>
+  </main>
+
+  <script>
+    (function () {
+      var TARGET_URL = 'https://oshigoto.p-e.kr';
+      var CHECK_INTERVAL_MS = 8000;
+      var REQUEST_TIMEOUT_MS = 5000;
+      var checking = false;
+      var redirected = false;
+      var retryTimer = null;
+
+      var statusEl = document.getElementById('statusText');
+      var retryBtn = document.getElementById('retryBtn');
+
+      function setStatus(text, isError) {
+        if (!statusEl) return;
+        statusEl.textContent = text;
+        statusEl.className = isError ? 'status is-error' : 'status';
+      }
+
+      function setBusy(busy) {
+        if (!retryBtn) return;
+        retryBtn.disabled = busy;
+        retryBtn.textContent = busy ? '연결 확인 중…' : '다시 시도';
+      }
+
+      function openApp() {
+        if (redirected) return;
+        redirected = true;
+        if (retryTimer) {
+          clearInterval(retryTimer);
+          retryTimer = null;
+        }
+        setStatus('연결되었어요. 이동할게요…', false);
+        window.location.replace(TARGET_URL);
+      }
+
+      function attemptConnect(manual) {
+        if (checking || redirected) return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          setStatus('오프라인 상태예요. 인터넷 연결을 확인해 주세요.', true);
+          return;
+        }
+        checking = true;
+        if (manual) setBusy(true);
+        setStatus('서버에 연결을 시도하고 있어요…', false);
+
+        var finished = false;
+        var controller = typeof AbortController === 'function' ? new AbortController() : null;
+        var timeoutId = setTimeout(function () {
+          if (finished) return;
+          finished = true;
+          if (controller) {
+            try { controller.abort(); } catch (_) {}
+          }
+          checking = false;
+          setBusy(false);
+          setStatus('응답이 지연되고 있어요. 잠시 후 다시 시도해 주세요.', true);
+        }, REQUEST_TIMEOUT_MS);
+
+        var fetchOpts = { mode: 'no-cors', cache: 'no-store' };
+        if (controller) fetchOpts.signal = controller.signal;
+
+        fetch(TARGET_URL + '/?ping=' + Date.now(), fetchOpts)
+          .then(function () {
+            if (finished) return;
+            finished = true;
+            clearTimeout(timeoutId);
+            checking = false;
+            openApp();
+          })
+          .catch(function () {
+            if (finished) return;
+            finished = true;
+            clearTimeout(timeoutId);
+            checking = false;
+            setBusy(false);
+            setStatus('아직 연결되지 않았어요. 잠시 후 다시 확인할게요.', true);
+          });
+      }
+
+      if (retryBtn) {
+        retryBtn.addEventListener('click', function () { attemptConnect(true); });
+      }
+      window.addEventListener('online', function () {
+        setStatus('네트워크가 복구되었어요. 다시 연결할게요…', false);
+        attemptConnect(false);
+      });
+      window.addEventListener('offline', function () {
+        setStatus('오프라인 상태예요. 인터넷 연결을 확인해 주세요.', true);
+      });
+
+      attemptConnect(false);
+      retryTimer = setInterval(function () { attemptConnect(false); }, CHECK_INTERVAL_MS);
+    })();
+  </script>
 </body>
 </html>

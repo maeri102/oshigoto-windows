@@ -1,21 +1,6 @@
-use tauri::Manager;
-
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let mut builder = tauri::Builder::default();
-
-    #[cfg(desktop)]
-    {
-        builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            if let Some(window) = app.get_webview_window("main") {
-                let _ = window.unminimize();
-                let _ = window.show();
-                let _ = window.set_focus();
-            }
-        }));
-    }
-
-    builder
+    tauri::Builder::default()
         .run(tauri::generate_context!())
-        .expect("Failed to launch Oshigoto");
+        .expect("오시고토 실행 중 오류가 발생했어요.");
 }
