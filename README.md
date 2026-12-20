@@ -1,12 +1,14 @@
-# 오시고토 Windows 앱 (.exe)
+# 오시고토 Windows (`oshigoto-windows`)
 
-`https://oshigoto.p-e.kr`를 감싼 초경량 **Tauri v2** Windows 설치 파일 프로젝트예요.
+`https://oshigoto.p-e.kr/?app=desktop`를 실행하는 Tauri v2 Windows 데스크톱 앱(`v1.0.3`)이에요.
 
-## .exe 자동 빌드 방법 (내 PC에 프로그램 설치 필요 없음)
-1. GitHub에서 **새 저장소**(예: `oshigoto-windows`)를 만들어요. (`maeri102/schedule`과 **분리**해서 만들어 주세요!)
-2. 이 zip 안의 파일·폴더를 모두 새 저장소 루트에 올려요.
-   - 특히 `.github/workflows/build-windows.yml`이 꼭 포함돼야 해요.
-3. GitHub 저장소의 **Actions** 탭에서 빌드가 끝나면(약 5~8분), **Releases** 탭에 `오시고토 Windows v1.0.0`과 함께 `*-setup.exe` 설치 파일이 자동으로 올라가요!
-4. 내려받은 `.exe`를 실행하면 설치 끝이에요.
+## 주요 개선 (`v1.0.3`)
+- **중복 실행 방지 (`tauri-plugin-single-instance`)**: 바로가기를 여러 번 눌러도 400MB급 WebView2가 두 개씩 뜨지 않고 기존 창이 앞으로 나와요.
+- **부드러운 화면 + 메모리 절약**: GPU 가속과 SmartScreen 보호는 유지하고, 안 쓰는 기본 기능(`msWebOOUI`, `msPdfOOUI`, `Translate`)만 끄고 V8 힙 상한을 `384MB`로 넉넉하게 잡았어요.
+- **경량 릴리스 빌드**: `opt-level = "s"`, `lto = "thin"`, `strip = true`, `panic = "abort"`.
+- **버전·릴리스 자동화**: `v1.0.3` 같은 태그를 푸시하면 GitHub Releases에 `*-setup.exe`가 자동으로 올라가요. 일반 `main` 푸시는 Actions Artifacts에만 빌드 파일을 저장해요.
 
-> 참고: 코드 서명 인증서가 없는 개인 배포용 `.exe`라 처음 실행할 때 Windows SmartScreen 파란 경고 창이 뜰 수 있어요. **`추가 정보 → 실행`**을 누르면 정상 설치돼요.
+## 빌드 방법
+1. 이 폴더의 모든 파일을 `oshigoto-windows` GitHub 저장소에 올리세요.
+2. **일반 빌드 테스트**: `main` 푸시 또는 **Actions** 탭 → **Build Windows Installer** → **Run workflow**.
+3. **릴리스 발행**: `v1.0.3` 태그를 생성해 푸시하면 **Releases** 탭에 `Oshigoto Windows v1.0.3`와 `*-setup.exe`가 자동으로 올라가요.

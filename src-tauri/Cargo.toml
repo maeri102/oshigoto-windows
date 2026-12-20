@@ -1,16 +1,26 @@
 [package]
 name = "oshigoto"
-version = "1.0.1"
-description = "Oshigoto Windows App"
-authors = ["maeri102"]
+version = "1.0.3"
+description = "오시고토 Windows Desktop App"
+authors = ["oshigoto"]
 edition = "2021"
 
 [lib]
 name = "oshigoto_lib"
-crate-type = ["staticlib", "cdylib", "rlib"]
+crate-type = ["rlib"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2", features = [] }
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-single-instance = "2"
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = "thin"
+opt-level = "s"
+strip = true
