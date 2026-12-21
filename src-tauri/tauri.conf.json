@@ -1,25 +1,13 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "오시고토",
-  "version": "1.0.0",
+  "version": "1.0.4",
   "identifier": "kr.p-e.oshigoto",
   "build": {
     "frontendDist": "../dist"
   },
   "app": {
-    "windows": [
-      {
-        "label": "main",
-        "title": "오시고토",
-        "url": "https://oshigoto.p-e.kr",
-        "width": 1080,
-        "height": 780,
-        "minWidth": 420,
-        "minHeight": 600,
-        "resizable": true,
-        "center": true
-      }
-    ],
+    "windows": [],
     "security": {
       "csp": null
     }
